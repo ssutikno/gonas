@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,shrink-to-fit=no" />
+  <title>GoNAS - Login</title>
+  
+  <!-- Bootstrap CSS (Local) -->
+  <link href="/assets/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Font Awesome (Local) -->
+  <link href="/assets/css/font-awesome.min.css" rel="stylesheet">
+  <style>
+    body {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .login-card {
+      width: 100%;
+      max-width: 400px;
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+      padding: 2rem;
+    }
+    .login-header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+    .login-header h2 {
+      color: #333;
+      margin-bottom: 0.5rem;
+    }
+    .login-header p {
+      color: #666;
+      margin: 0;
+    }
+    .form-control:focus {
+      border-color: #667eea;
+      box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+    }
+    .btn-login {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border: none;
+      width: 100%;
+    }
+    .btn-login:hover {
+      background: linear-gradient(135deg, #5a6fd8 0%, #6a4190 100%);
+    }
+  </style>
+</head>
+<body>
+  <div class="login-card">
+    <div class="login-header">
+      <i class="fas fa-server fa-3x text-primary mb-3"></i>
+      <h2>GoNAS</h2>
+      <p>Network Attached Storage</p>
+    </div>
+    
+    <form id="loginForm">
+      <div class="mb-3">
+        <label for="username" class="form-label">Username</label>
+        <div class="input-group">
+          <span class="input-group-text">
+            <i class="fas fa-user"></i>
+          </span>
+          <input type="text" class="form-control" id="username" name="username" required>
+        </div>
+      </div>
+      
+      <div class="mb-3">
+        <label for="password" class="form-label">Password</label>
+        <div class="input-group">
+          <span class="input-group-text">
+            <i class="fas fa-lock"></i>
+          </span>
+          <input type="password" class="form-control" id="password" name="password" required>
+        </div>
+      </div>
+      
+      <div id="loginResult" class="mb-3"></div>
+      
+      <button type="submit" class="btn btn-primary btn-login">
+        <i class="fas fa-sign-in-alt me-2"></i>Sign In
+      </button>
+    </form>
+    
+    <div class="text-center mt-3">
+      <small class="text-muted">GoNAS v1.0</small>
+    </div>
+  </div>
+
+  <!-- Bootstrap & JS (Local) -->
+  <script src="/assets/js/bootstrap.bundle.min.js"></script>
+  <script>
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const resultDiv = document.getElementById('loginResult');
+      const formData = new FormData(e.target);
+      const payload = {
+        username: formData.get('username'),
+        password: formData.get('password')
+      };
+      
+      try {
+        const response = await fetch('/api/v1/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        
+        const result = await response.json();
+        
+        if (response.ok) {
+          resultDiv.innerHTML = '<div class="alert alert-success">Login successful! Redirecting...</div>';
+          setTimeout(() => {
+            window.location.href = '/';
+          }, 1000);
+        } else {
+          resultDiv.innerHTML = '<div class="alert alert-danger">Login failed: ' + (result.error || 'Invalid credentials') + '</div>';
+        }
+      } catch (err) {
+        resultDiv.innerHTML = '<div class="alert alert-danger">Error: ' + err.message + '</div>';
+      }
+    });
+  </script>
+</body>
+</html>

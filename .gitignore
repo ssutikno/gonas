@@ -1,0 +1,140 @@
+# GoNAS .gitignore
+
+# Binaries
+gonas
+gonas.exe
+gonas-*
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# Test binary, built with `go test -c`
+*.test
+
+# Output of the go coverage tool, specifically when used with LiteIDE
+*.out
+
+# Dependency directories (remove the comment below to include it)
+# vendor/
+
+# Go workspace file
+go.work
+
+# Build directories
+build/
+dist/
+release/
+
+# Database files
+*.db
+*.sqlite
+*.sqlite3
+data/
+/data/gonas.db
+
+# Log files
+*.log
+logs/
+/var/log/gonas/
+
+# Configuration files with sensitive data
+config/production.conf
+config/local.conf
+*.env
+.env
+
+# IDE and editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Node.js dependencies (if any frontend build tools are used)
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+*.temp
+
+# System service files (created during installation)
+/etc/systemd/system/gonas.service
+/etc/sudoers.d/gonas
+/etc/gonas/
+
+# NFS and SMB configuration files (system generated)
+/etc/exports.d/gonas.exports
+/etc/samba/smb.conf.d/gonas.conf
+
+# Runtime directories
+/opt/gonas/
+/srv/nfs/
+
+# Backup files
+*.bak
+*.backup
+*~
+
+# Archives and packages
+*.tar.gz
+*.zip
+*.rar
+*.7z
+
+# Test coverage
+coverage.txt
+coverage.html
+
+# Local development files
+local/
+dev/
+debug
+
+# Documentation build outputs
+docs/_build/
+docs/site/
+
+# Certificate files
+*.pem
+*.key
+*.crt
+*.cert
+
+# Sensitive or local configuration
+secrets.yaml
+secrets.json
+local-config.yaml
+local-config.json
+
+# Version control
+.git/
+.gitconfig
+
+# Package manager files
+go.sum.backup
+
+# Local scripts for development
+dev-*
+test-*
+local-*
+
+# Development and testing directories
+scripts/dist/

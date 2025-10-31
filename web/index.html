@@ -1,0 +1,616 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,shrink-to-fit=no" />
+  <title>GoNAS - Network Attached Storage</title>
+  
+  <!-- Bootstrap CSS (Local) -->
+  <link href="/assets/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Font Awesome (Local) -->
+  <link href="/assets/css/font-awesome.min.css" rel="stylesheet">
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body class="sb-nav-fixed">
+  <!-- Top Navigation -->
+  <nav class="sb-topnav navbar navbar-expand navbar-dark bg-dark">
+    <a class="navbar-brand ps-3" href="/">
+      <i class="fas fa-server me-2"></i>GoNAS
+    </a>
+    <button class="btn btn-link btn-sm order-1 order-lg-0 me-4 me-lg-0" id="sidebarToggle">
+      <i class="fas fa-bars"></i>
+    </button>
+    <div class="d-none d-md-inline-block form-inline ms-auto me-0 me-md-3 my-2 my-md-0">
+      <span class="text-white-50">
+        Status: <span id="server-status" class="badge bg-success">Online</span>
+      </span>
+    </div>
+    <ul class="navbar-nav ms-auto ms-md-0 me-3 me-lg-4">
+      <li class="nav-item dropdown">
+        <a class="nav-link dropdown-toggle" id="navbarDropdown" href="#" role="button" data-bs-toggle="dropdown">
+          <i class="fas fa-user fa-fw"></i>
+          <span id="current-username" class="ms-1">User</span>
+        </a>
+        <ul class="dropdown-menu dropdown-menu-end">
+          <li><a class="dropdown-item" href="#!">Settings</a></li>
+          <li><hr class="dropdown-divider" /></li>
+          <li><a class="dropdown-item" href="#!" onclick="logout()">Logout</a></li>
+        </ul>
+      </li>
+    </ul>
+  </nav>
+
+  <div id="layoutSidenav">
+    <!-- Sidebar Navigation -->
+    <div id="layoutSidenav_nav">
+      <nav class="sb-sidenav accordion sb-sidenav-dark" id="sidenavAccordion">
+        <div class="sb-sidenav-menu">
+          <div class="nav">
+            <div class="sb-sidenav-menu-heading">Core</div>
+            <a class="nav-link active" href="#dashboard" data-page="dashboard">
+              <div class="sb-nav-link-icon"><i class="fas fa-tachometer-alt"></i></div>
+              Dashboard
+            </a>
+            
+            <div class="sb-sidenav-menu-heading">Management</div>
+            <a class="nav-link" href="#users" data-page="users">
+              <div class="sb-nav-link-icon"><i class="fas fa-user-friends"></i></div>
+              Users
+            </a>
+            <a class="nav-link" href="#groups" data-page="groups">
+              <div class="sb-nav-link-icon"><i class="fas fa-users"></i></div>
+              Groups
+            </a>
+            <a class="nav-link" href="#storage-pools" data-page="storage-pools">
+              <div class="sb-nav-link-icon"><i class="fas fa-hdd"></i></div>
+              Storage Pools
+            </a>
+            <a class="nav-link" href="#shared-folders" data-page="shared-folders">
+              <div class="sb-nav-link-icon"><i class="fas fa-folder-share"></i></div>
+              Shared Folders
+            </a>
+            <a class="nav-link" href="#permissions" data-page="permissions">
+              <div class="sb-nav-link-icon"><i class="fas fa-key"></i></div>
+              Permissions
+            </a>
+            <a class="nav-link" href="#nfs" data-page="nfs">
+              <div class="sb-nav-link-icon"><i class="fas fa-network-wired"></i></div>
+              NFS Shares
+            </a>
+            <a class="nav-link" href="#smb" data-page="smb">
+              <div class="sb-nav-link-icon"><i class="fas fa-folder-open"></i></div>
+              SMB Shares
+            </a>
+            
+            <div class="sb-sidenav-menu-heading">System</div>
+            <a class="nav-link" href="#system" data-page="system">
+              <div class="sb-nav-link-icon"><i class="fas fa-cogs"></i></div>
+              System Sync
+            </a>
+          </div>
+        </div>
+        <div class="sb-sidenav-footer">
+          <div class="small">Logged in as:</div>
+          <span id="sidebar-username">Loading...</span>
+        </div>
+      </nav>
+    </div>
+
+    <!-- Main Content -->
+    <div id="layoutSidenav_content">
+      <main>
+        <div class="container-fluid px-4">
+          
+          <!-- Dashboard Page -->
+          <div id="page-dashboard" class="page-content">
+            <h1 class="mt-4">Dashboard</h1>
+            <ol class="breadcrumb mb-4">
+              <li class="breadcrumb-item active">Dashboard</li>
+            </ol>
+            
+            <div class="row">
+              <div class="col-xl-3 col-md-6">
+                <div class="card bg-primary text-white mb-4">
+                  <div class="card-body">
+                    <i class="fas fa-users fa-2x"></i>
+                    <div class="mt-2">
+                      <h5 id="stat-groups">0</h5>
+                      <small>Groups</small>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-xl-3 col-md-6">
+                <div class="card bg-success text-white mb-4">
+                  <div class="card-body">
+                    <i class="fas fa-network-wired fa-2x"></i>
+                    <div class="mt-2">
+                      <h5 id="stat-nfs">0</h5>
+                      <small>NFS Shares</small>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-xl-3 col-md-6">
+                <div class="card bg-warning text-white mb-4">
+                  <div class="card-body">
+                    <i class="fas fa-folder-open fa-2x"></i>
+                    <div class="mt-2">
+                      <h5 id="stat-smb">0</h5>
+                      <small>SMB Shares</small>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-xl-3 col-md-6">
+                <div class="card bg-info text-white mb-4">
+                  <div class="card-body">
+                    <i class="fas fa-server fa-2x"></i>
+                    <div class="mt-2">
+                      <h5>Online</h5>
+                      <small>Server Status</small>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Groups Page -->
+          <div id="page-groups" class="page-content" style="display:none;">
+            <h1 class="mt-4">Group Management</h1>
+            <ol class="breadcrumb mb-4">
+              <li class="breadcrumb-item"><a href="#dashboard">Dashboard</a></li>
+              <li class="breadcrumb-item active">Groups</li>
+            </ol>
+            
+            <div class="card mb-4">
+              <div class="card-header">
+                <i class="fas fa-plus me-1"></i>Create New Group
+              </div>
+              <div class="card-body">
+                <form id="createGroupForm">
+                  <div class="row mb-3">
+                    <div class="col-md-6">
+                      <label class="form-label">Group Name</label>
+                      <input type="text" class="form-control" name="name" required />
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label">Description</label>
+                      <input type="text" class="form-control" name="description" />
+                    </div>
+                  </div>
+                  <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save me-1"></i>Create Group
+                  </button>
+                </form>
+                <div id="groupResult" class="mt-2"></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <i class="fas fa-table me-1"></i>Existing Groups
+              </div>
+              <div class="card-body">
+                <div id="groupsList">Loading...</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- NFS Page -->
+          <div id="page-nfs" class="page-content" style="display:none;">
+            <h1 class="mt-4">NFS Share Management</h1>
+            <ol class="breadcrumb mb-4">
+              <li class="breadcrumb-item"><a href="#dashboard">Dashboard</a></li>
+              <li class="breadcrumb-item active">NFS Shares</li>
+            </ol>
+            
+            <div class="card mb-4">
+              <div class="card-header">
+                <i class="fas fa-plus me-1"></i>Create NFS Share
+              </div>
+              <div class="card-body">
+                <form id="createNFSForm">
+                  <div class="row mb-3">
+                    <div class="col-md-4">
+                      <label class="form-label">Shared Folder ID</label>
+                      <input type="number" class="form-control" name="share_id" required />
+                    </div>
+                    <div class="col-md-4">
+                      <label class="form-label">Client Spec</label>
+                      <input type="text" class="form-control" name="client_spec" value="*" required />
+                      <small class="text-muted">e.g., *, 192.168.1.0/24</small>
+                    </div>
+                    <div class="col-md-4">
+                      <label class="form-label">Options</label>
+                      <input type="text" class="form-control" name="options" value="rw,sync,no_subtree_check" required />
+                    </div>
+                  </div>
+                  <button type="submit" class="btn btn-success">
+                    <i class="fas fa-save me-1"></i>Create NFS Share
+                  </button>
+                </form>
+                <div id="nfsResult" class="mt-2"></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <i class="fas fa-table me-1"></i>Active NFS Shares
+              </div>
+              <div class="card-body">
+                <div id="nfsList">Loading...</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SMB Page -->
+          <div id="page-smb" class="page-content" style="display:none;">
+            <h1 class="mt-4">SMB Share Management</h1>
+            <ol class="breadcrumb mb-4">
+              <li class="breadcrumb-item"><a href="#dashboard">Dashboard</a></li>
+              <li class="breadcrumb-item active">SMB Shares</li>
+            </ol>
+            
+            <div class="card mb-4">
+              <div class="card-header">
+                <i class="fas fa-plus me-1"></i>Create SMB Share
+              </div>
+              <div class="card-body">
+                <form id="createSMBForm">
+                  <div class="row mb-3">
+                    <div class="col-md-3">
+                      <label class="form-label">Shared Folder ID</label>
+                      <input type="number" class="form-control" name="share_id" required />
+                    </div>
+                    <div class="col-md-3">
+                      <label class="form-label">Share Name</label>
+                      <input type="text" class="form-control" name="share_name" required />
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label">Comment</label>
+                      <input type="text" class="form-control" name="comment" />
+                    </div>
+                  </div>
+                  <div class="row mb-3">
+                    <div class="col-md-12">
+                      <label class="form-label">Valid Users (comma-separated)</label>
+                      <input type="text" class="form-control" name="valid_users" />
+                    </div>
+                  </div>
+                  <div class="row mb-3">
+                    <div class="col-md-4">
+                      <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="browseable" checked />
+                        <label class="form-check-label">Browseable</label>
+                      </div>
+                    </div>
+                    <div class="col-md-4">
+                      <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="read_only" />
+                        <label class="form-check-label">Read Only</label>
+                      </div>
+                    </div>
+                    <div class="col-md-4">
+                      <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="guest_ok" />
+                        <label class="form-check-label">Guest OK</label>
+                      </div>
+                    </div>
+                  </div>
+                  <button type="submit" class="btn btn-warning text-white">
+                    <i class="fas fa-save me-1"></i>Create SMB Share
+                  </button>
+                </form>
+                <div id="smbResult" class="mt-2"></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <i class="fas fa-table me-1"></i>Active SMB Shares
+              </div>
+              <div class="card-body">
+                <div id="smbList">Loading...</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- System Page -->
+          <div id="page-system" class="page-content" style="display:none;">
+            <h1 class="mt-4">System Sync</h1>
+            <ol class="breadcrumb mb-4">
+              <li class="breadcrumb-item"><a href="#dashboard">Dashboard</a></li>
+              <li class="breadcrumb-item active">System Sync</li>
+            </ol>
+            
+            <div class="row">
+              <div class="col-md-6">
+                <div class="card mb-4">
+                  <div class="card-header bg-primary text-white">
+                    <i class="fas fa-sync me-1"></i>Sync All Services
+                  </div>
+                  <div class="card-body">
+                    <p>Synchronize all NFS and SMB configurations with system services. This will:</p>
+                    <ul>
+                      <li>Create necessary directories</li>
+                      <li>Generate /etc/exports for NFS</li>
+                      <li>Update Samba configuration</li>
+                      <li>Restart affected services</li>
+                    </ul>
+                    <button type="button" class="btn btn-primary btn-lg" onclick="syncAllServices()">
+                      <i class="fas fa-sync me-2"></i>Sync All Services
+                    </button>
+                    <div id="systemSyncResult" class="mt-3"></div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="card mb-4">
+                  <div class="card-header bg-info text-white">
+                    <i class="fas fa-info-circle me-1"></i>Service Status
+                  </div>
+                  <div class="card-body">
+                    <div class="mb-3">
+                      <strong>NFS Server:</strong>
+                      <span id="nfs-status" class="badge bg-secondary ms-2">Checking...</span>
+                    </div>
+                    <div class="mb-3">
+                      <strong>Samba Server:</strong>
+                      <span id="smb-status" class="badge bg-secondary ms-2">Checking...</span>
+                    </div>
+                    <button type="button" class="btn btn-info" onclick="checkServiceStatus()">
+                      <i class="fas fa-refresh me-1"></i>Refresh Status
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <div class="row">
+              <div class="col-md-6">
+                <div class="card mb-4">
+                  <div class="card-header bg-success text-white">
+                    <i class="fas fa-file-export me-1"></i>NFS Configuration Preview
+                  </div>
+                  <div class="card-body">
+                    <button type="button" class="btn btn-success mb-3" onclick="previewNFSConfig()">
+                      <i class="fas fa-eye me-1"></i>Preview /etc/exports
+                    </button>
+                    <pre id="nfs-config-preview" style="display:none; background-color: #f8f9fa; padding: 1rem; border-radius: 0.375rem; max-height: 300px; overflow-y: auto;"></pre>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="card mb-4">
+                  <div class="card-header bg-warning text-dark">
+                    <i class="fas fa-file-alt me-1"></i>SMB Configuration Preview
+                  </div>
+                  <div class="card-body">
+                    <button type="button" class="btn btn-warning mb-3" onclick="previewSMBConfig()">
+                      <i class="fas fa-eye me-1"></i>Preview smb.conf
+                    </button>
+                    <pre id="smb-config-preview" style="display:none; background-color: #f8f9fa; padding: 1rem; border-radius: 0.375rem; max-height: 300px; overflow-y: auto;"></pre>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Users Page -->
+          <div id="page-users" class="page-content" style="display:none;">
+            <h1 class="mt-4">User Management</h1>
+            <ol class="breadcrumb mb-4">
+              <li class="breadcrumb-item"><a href="#dashboard">Dashboard</a></li>
+              <li class="breadcrumb-item active">Users</li>
+            </ol>
+            
+            <div class="card mb-4">
+              <div class="card-header">
+                <i class="fas fa-plus me-1"></i>Create New User
+              </div>
+              <div class="card-body">
+                <form id="createUserForm">
+                  <div class="row mb-3">
+                    <div class="col-md-4">
+                      <label class="form-label">Username</label>
+                      <input type="text" class="form-control" name="username" required />
+                    </div>
+                    <div class="col-md-4">
+                      <label class="form-label">Password</label>
+                      <input type="password" class="form-control" name="password" required />
+                    </div>
+                    <div class="col-md-4">
+                      <div class="form-check mt-4">
+                        <input class="form-check-input" type="checkbox" name="is_admin" />
+                        <label class="form-check-label">Administrator</label>
+                      </div>
+                    </div>
+                  </div>
+                  <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save me-1"></i>Create User
+                  </button>
+                </form>
+                <div id="userResult" class="mt-2"></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <i class="fas fa-table me-1"></i>Existing Users
+              </div>
+              <div class="card-body">
+                <div id="usersList">Loading...</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Storage Pools Page -->
+          <div id="page-storage-pools" class="page-content" style="display:none;">
+            <h1 class="mt-4">Storage Pool Management</h1>
+            <ol class="breadcrumb mb-4">
+              <li class="breadcrumb-item"><a href="#dashboard">Dashboard</a></li>
+              <li class="breadcrumb-item active">Storage Pools</li>
+            </ol>
+            
+            <div class="card mb-4">
+              <div class="card-header">
+                <i class="fas fa-plus me-1"></i>Create Storage Pool
+              </div>
+              <div class="card-body">
+                <form id="createStoragePoolForm">
+                  <div class="row mb-3">
+                    <div class="col-md-6">
+                      <label class="form-label">Pool Name</label>
+                      <input type="text" class="form-control" name="name" required />
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label">Path on Disk</label>
+                      <input type="text" class="form-control" name="path_on_disk" placeholder="/mnt/storage1" required />
+                    </div>
+                  </div>
+                  <button type="submit" class="btn btn-success">
+                    <i class="fas fa-save me-1"></i>Create Pool
+                  </button>
+                </form>
+                <div id="storagePoolResult" class="mt-2"></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <i class="fas fa-table me-1"></i>Storage Pools
+              </div>
+              <div class="card-body">
+                <div id="storagePoolsList">Loading...</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Shared Folders Page -->
+          <div id="page-shared-folders" class="page-content" style="display:none;">
+            <h1 class="mt-4">Shared Folder Management</h1>
+            <ol class="breadcrumb mb-4">
+              <li class="breadcrumb-item"><a href="#dashboard">Dashboard</a></li>
+              <li class="breadcrumb-item active">Shared Folders</li>
+            </ol>
+            
+            <div class="card mb-4">
+              <div class="card-header">
+                <i class="fas fa-plus me-1"></i>Create Shared Folder
+              </div>
+              <div class="card-body">
+                <form id="createSharedFolderForm">
+                  <div class="row mb-3">
+                    <div class="col-md-4">
+                      <label class="form-label">Storage Pool</label>
+                      <select class="form-control" name="pool_id" id="poolSelect" required>
+                        <option value="">Select Pool...</option>
+                      </select>
+                    </div>
+                    <div class="col-md-4">
+                      <label class="form-label">Folder Name</label>
+                      <input type="text" class="form-control" name="name" required />
+                    </div>
+                    <div class="col-md-4">
+                      <label class="form-label">Relative Path</label>
+                      <input type="text" class="form-control" name="relative_path" placeholder="documents" required />
+                    </div>
+                  </div>
+                  <button type="submit" class="btn btn-info">
+                    <i class="fas fa-save me-1"></i>Create Folder
+                  </button>
+                </form>
+                <div id="sharedFolderResult" class="mt-2"></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <i class="fas fa-table me-1"></i>Shared Folders
+              </div>
+              <div class="card-body">
+                <div id="sharedFoldersList">Loading...</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Permissions Page -->
+          <div id="page-permissions" class="page-content" style="display:none;">
+            <h1 class="mt-4">Permission Management</h1>
+            <ol class="breadcrumb mb-4">
+              <li class="breadcrumb-item"><a href="#dashboard">Dashboard</a></li>
+              <li class="breadcrumb-item active">Permissions</li>
+            </ol>
+            
+            <div class="card mb-4">
+              <div class="card-header">
+                <i class="fas fa-plus me-1"></i>Grant Permission
+              </div>
+              <div class="card-body">
+                <form id="grantPermissionForm">
+                  <div class="row mb-3">
+                    <div class="col-md-4">
+                      <label class="form-label">User</label>
+                      <select class="form-control" name="user_id" id="userSelect" required>
+                        <option value="">Select User...</option>
+                      </select>
+                    </div>
+                    <div class="col-md-4">
+                      <label class="form-label">Shared Folder</label>
+                      <select class="form-control" name="share_id" id="shareSelect" required>
+                        <option value="">Select Folder...</option>
+                      </select>
+                    </div>
+                    <div class="col-md-4">
+                      <label class="form-label">Permission Level</label>
+                      <select class="form-control" name="permission_level" required>
+                        <option value="">Select Level...</option>
+                        <option value="read">Read Only</option>
+                        <option value="readwrite">Read & Write</option>
+                      </select>
+                    </div>
+                  </div>
+                  <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-key me-1"></i>Grant Permission
+                  </button>
+                </form>
+                <div id="permissionResult" class="mt-2"></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <i class="fas fa-table me-1"></i>Current Permissions
+              </div>
+              <div class="card-body">
+                <div id="permissionsList">Loading...</div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </main>
+      
+      <footer class="py-4 bg-light mt-auto">
+        <div class="container-fluid px-4">
+          <div class="d-flex align-items-center justify-content-between small">
+            <div class="text-muted">Copyright &copy; GoNAS 2025</div>
+            <div>
+              <a href="#" class="text-muted">Privacy</a>
+              &middot;
+              <a href="#" class="text-muted">Terms</a>
+            </div>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Bootstrap & JS (Local) -->
+  <script src="/assets/js/bootstrap.bundle.min.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
