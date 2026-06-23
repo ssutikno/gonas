@@ -1,0 +1,25 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(go build:*)",
+      "Bash(go run .)",
+      "Bash(go run ./cmd/*)",
+      "Bash(go test:*)",
+      "Bash(go vet:*)",
+      "Bash(make build)",
+      "Bash(make test)",
+      "Bash(make dev)",
+      "Bash(make clean)"
+    ],
+    "ask": [
+      "Bash(sudo:*)",
+      "Bash(systemctl:*)",
+      "Bash(apt-get:*)",
+      "Bash(smbpasswd:*)",
+      "Bash(useradd:*)",
+      "Bash(go run ./cmd/genconfig -apply*)",
+      "Edit(/etc/**)",
+      "Write(/etc/**)"
+    ]
+  }
+}
